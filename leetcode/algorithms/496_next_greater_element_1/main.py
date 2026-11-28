@@ -2,6 +2,15 @@ from typing import List
 
 
 class NextGreaterElementI:
+    """
+    # Brute Force with Found Flag
+    #
+    # Complexities:
+    #   n - The Size of `nums1`
+    #   m - The Size of `nums2`
+    #   - Time Complexity: O(n * m)
+    #   - Space Complexity: O(1)
+    """
     def nextGreaterElement(self, nums1: List[int], nums2: List[int]) -> List[int]:
         result = []
 
@@ -20,31 +29,73 @@ class NextGreaterElementI:
 
 
     # Solution
-    def solution(self, nums1: List[int], nums2: List[int]) -> List[int]:
-        if not nums2:
-            return None
-
-        mapping = {}
+    """
+    # Solution 1
+    #
+    # Brute Force
+    #
+    # Complexities:
+    #   n - The Size of `nums1`
+    #   m - The Size of `nums2`
+    #   - Time Complexity: O(n * m)
+    #   - Space Complexity: O(1)
+    """
+    def solution1(self, nums1: List[int], nums2: List[int]) -> List[int]:
         result = []
-        stack = []
-        stack.append(nums2[0])
 
-        for i in range(1, len(nums2)):
-            # if stack is not empty, then compare it's last element with nums2[i]
-            while stack and nums2[i] > stack[-1]:
-                # if the new element is greater than stack's top element, then add this to dictionary
-                mapping[stack[-1]] = nums2[i]
-                # since we found a pair for the top element, remove it.
-                stack.pop()
+        for x in nums1:
+            j = nums2.index(x)
+            nxt = -1
 
-            # add the element nums2[i] to the stack because we need to find a number greater than this
-            stack.append(nums2[i])
-
-        # if there are elements in the stack for which we didn't find a greater number, map them to -1
-        for element in stack:
-            mapping[element] = -1
-
-        for i in range(len(nums1)):
-            result.append(mapping[nums1[i]])
+            for y in nums2[j + 1:]:
+                if y > x:
+                    nxt = y
+                    break
+            result.append(nxt)
 
         return result
+
+    """
+    # Solution 2
+    #
+    # Monotonic Stack (Forward Traversal)
+    #
+    # Complexities:
+    #   n - The Size of `nums1`
+    #   m - The Size of `nums2`
+    #   - Time Complexity: O(n + m)
+    #   - Space Complexity: O(m)
+    """
+    def solution2(self, nums1: List[int], nums2: List[int]) -> List[int]:
+        next_greater = {}
+        stack = []
+
+        for x in nums2:
+            while stack and stack[-1] < x:
+                next_greater[stack.pop()] = x
+            stack.append(x)
+
+        return [next_greater.get(x, -1) for x in nums1]
+
+    """
+    # Solution 3
+    #
+    # Monotonic Stack (Reverse Traversal)
+    #
+    # Complexities:
+    #   n - The Size of `nums1`
+    #   m - The Size of `nums2`
+    #   - Time Complexity: O(n + m)
+    #   - Space Complexity: O(m)
+    """
+    def solution3(self, nums1: List[int], nums2: List[int]) -> List[int]:
+        next_greater = {}
+        stack = []
+
+        for x in reversed(nums2):
+            while stack and stack[-1] <= x:
+                stack.pop()
+            next_greater[x] = stack[-1] if stack else -1
+            stack.append(x)
+
+        return [next_greater[x] for x in nums1]
