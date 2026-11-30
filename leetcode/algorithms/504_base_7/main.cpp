@@ -9,8 +9,8 @@ public:
      * Repeated Division + Backward Fill into Fixed Buffer
      *
      * Complexities:
-     *   n - `num`
-     *   - Time Complexity: O(log₇|n|)
+     *   n - |`num`|
+     *   - Time Complexity: O(log₇ⁿ)
      *   - Space Complexity: O(1)
      */
     string convertToBase7(int num) {
@@ -43,8 +43,8 @@ public:
      * Repeated Division + Reverse
      *
      * Complexities:
-     *   n - `num`
-     *   - Time Complexity: O(log₇|n|)
+     *   n - |`num`|
+     *   - Time Complexity: O(log₇ⁿ)
      *   - Space Complexity: O(1)
      */
     string solution1(int num) {
@@ -77,9 +77,9 @@ public:
      * Recursion
      *
      * Complexities:
-     *   n - `num`
-     *   - Time Complexity: O(log₇|n|)
-     *   - Space Complexity: O(log₇|n|)
+     *   n - |`num`|
+     *   - Time Complexity: O(log₇ⁿ)
+     *   - Space Complexity: O(log₇ⁿ)
      */
     string solution2(int num) {
         if (num < 0) {
@@ -99,8 +99,8 @@ public:
      * Base-7 Digits as Decimal Number
      *
      * Complexities:
-     *   n - `num`
-     *   - Time Complexity: O(log₇|n|)
+     *   n - |`num`|
+     *   - Time Complexity: O(log₇ⁿ)
      *   - Space Complexity: O(1)
      */
     string solution3(int num) {
@@ -121,8 +121,8 @@ public:
      * std::to_chars
      *
      * Complexities:
-     *   n - `num`
-     *   - Time Complexity: O(log₇|n|)
+     *   n - |`num`|
+     *   - Time Complexity: O(log₇ⁿ)
      *   - Space Complexity: O(1)
      */
     string solution4(int num) {

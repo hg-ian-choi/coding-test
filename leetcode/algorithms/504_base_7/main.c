@@ -6,8 +6,8 @@
  * Repeated Division + Backward Fill into Fixed Buffer
  *
  * Complexities:
- *   n - `num`
- *   - Time Complexity: O(log₇|n|)
+ *   n - |`num`|
+ *   - Time Complexity: O(log₇ⁿ)
  *   - Space Complexity: O(1)
  */
 char* convertToBase7(int num) {
@@ -45,8 +45,8 @@ char* convertToBase7(int num) {
  * Repeated Division + Reverse
  *
  * Complexities:
- *   n - `num`
- *   - Time Complexity: O(log₇|n|)
+ *   n - |`num`|
+ *   - Time Complexity: O(log₇ⁿ)
  *   - Space Complexity: O(1)
  */
 char* solution1(int num) {
@@ -88,8 +88,8 @@ char* solution1(int num) {
  * Digit Count + Backward Fill
  *
  * Complexities:
- *   n - `num`
- *   - Time Complexity: O(log₇|n|)
+ *   n - |`num`|
+ *   - Time Complexity: O(log₇ⁿ)
  *   - Space Complexity: O(1)
  */
 char* solution2(int num) {
@@ -130,8 +130,8 @@ char* solution2(int num) {
  * Base-7 Digits as Decimal Number + `snprintf`
  *
  * Complexities:
- *   n - `num`
- *   - Time Complexity: O(log₇|n|)
+ *   n - |`num`|
+ *   - Time Complexity: O(log₇ⁿ)
  *   - Space Complexity: O(1)
  */
 char* solution3(int num) {
