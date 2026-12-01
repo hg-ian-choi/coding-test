@@ -1,4 +1,12 @@
 class Base7:
+    """
+    # Iterative Digit Extraction
+    #
+    # Complexities:
+    #   n - |`num`|
+    #   - Time Complexity: O(log₇ⁿ)
+    #   - Space Complexity: O(log₇ⁿ)
+    """
     def convertToBase7(self, num: int) -> str:
         if num == 0:
             return "0"
@@ -21,25 +29,67 @@ class Base7:
 
 
     # Solution
+    """
     # Solution 1
+    #
+    # Repeated Division
+    #
+    # Complexities:
+    #   n - |`num`|
+    #   - Time Complexity: O(log₇ⁿ)
+    #   - Space Complexity: O(log₇ⁿ)
+    """
     def solution1(self, num: int) -> str:
-        if num < 0:
-            return "-" + self.convertToBase7(-num)
-        if num < 7:
-            return str(num)
-        return self.solution1(num // 7) + str(num % 7)
-
-    # Solution 2
-    def solution2(self, num: int) -> str:
-        if not num:
+        if num == 0:
             return "0"
 
-        sign = num < 0
-        num = abs(num)
+        sign = "-" if num < 0 else ""
+        n = abs(num)
+        digits = []
 
-        stack = []
-        while num:
-            stack.append(str(num % 7))
-            num = num // 7
+        while n:
+            n, r = divmod(n, 7)
+            digits.append(str(r))
 
-        return "-" * sign + "".join(stack[::-1])
+        return sign + "".join(reversed(digits))
+
+    """
+    # Solution 2
+    #
+    # Recursion
+    #
+    # Complexities:
+    #   n - |`num`|
+    #   - Time Complexity: O(log₇ⁿ)
+    #   - Space Complexity: O(log₇ⁿ)
+    """
+    def solution2(self, num: int) -> str:
+        def convert(n: int) -> str:
+            if n < 7:
+                return str(n)
+
+            return convert(n // 7) + str(n % 7)
+
+        return "-" + convert(-num) if num < 0 else convert(num)
+
+    """
+    # Solution 3
+    #
+    # Place Value Accumulation
+    #
+    # Complexities:
+    #   n - |`num`|
+    #   - Time Complexity: O(log₇ⁿ)
+    #   - Space Complexity: O(1)
+    """
+    def solution3(self, num: int) -> str:
+        n = abs(num)
+        result = 0
+        place = 1
+
+        while n:
+            result += (n % 7) * place
+            place *= 10
+            n //= 7
+
+        return ("-" if num < 0 else "") + str(result)
