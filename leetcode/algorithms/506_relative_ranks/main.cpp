@@ -1,12 +1,22 @@
-#include <queue>
-#include <string>
-#include <unordered_map>
-#include <vector>
+#include <algorithm> // std::sort
+#include <numeric>   // std::iota
+#include <queue>     // std::priority_queue
+#include <string>    // std::string
+#include <utility>   // std::pair
+#include <vector>    // std::vector
 using namespace std;
 
 class RelativeRanks {
 public:
-    vector<string> findRelativeRanks(vector<int> &score) {
+    /**
+     * Exchange Sort + Linear Rank Search
+     *
+     * Complexities:
+     *   n - The Size of `score`
+     *   - Time Complexity: O(n²)
+     *   - Space Complexity: O(n)
+     */
+    vector<string> findRelativeRanks(vector<int>& score) {
         vector<string> result(score.size());
         vector<int> sortedScore = score;
 
@@ -39,94 +49,103 @@ public:
         return result;
     }
 
-    // Solution 1: Sorting and Mapping
-    vector<string> solution1(vector<int> &score) {
-        vector<int> sortedScore = score;
-        sort(sortedScore.begin(), sortedScore.end(), greater<int>());
-        vector<string> medals = {"Gold Medal", "Silver Medal", "Bronze Medal"};
-        unordered_map<int, string> rankMapping;
-        for (int i = 0; i < sortedScore.size(); i++) {
-            if (i < 3) {
-                rankMapping[sortedScore[i]] = medals[i];
-            } else {
-                rankMapping[sortedScore[i]] = to_string(i + 1);
-            }
+
+    // Solution
+    /**
+     * Solution 1
+     *
+     * Sorting Indices
+     *
+     * Complexities:
+     *   n - The Size of `score`
+     *   - Time Complexity: O(n * logⁿ)
+     *   - Space Complexity: O(n)
+     */
+    static string rankToString(int rank) {
+        static const char* MEDAL[3] = {"Gold Medal", "Silver Medal", "Bronze Medal"};
+
+        if (rank <= 3) {
+            return MEDAL[rank - 1];
         }
-        vector<string> result;
-        for (int s : score) {
-            result.push_back(rankMapping[s]);
-        }
-        return result;
+
+        return to_string(rank);
     }
 
-    // Solution 2: Priority Queue
-    vector<string> solution2(vector<int> &score) {
-        int N = score.size();
+    vector<string> solution1(vector<int>& score) {
+        int n = static_cast<int>(score.size());
 
-        // Create a max heap of pairs (score, index)
-        priority_queue<pair<int, int>> heap;
-        for (int i = 0; i < N; i++) {
-            heap.push({score[i], i});
+        vector<int> idx(n);
+        iota(idx.begin(), idx.end(), 0);
+
+        sort(idx.begin(), idx.end(), [&score](int a, int b) { return score[a] > score[b]; });
+
+        vector<string> res(n);
+        for (int r = 0; r < n; ++r) {
+            res[idx[r]] = rankToString(r + 1);
         }
 
-        // Assign ranks to athletes
-        vector<string> rank(N);
-        int place = 1;
-        while (!heap.empty()) {
-            int originalIndex = heap.top().second;
-            heap.pop();
-            if (place == 1) {
-                rank[originalIndex] = "Gold Medal";
-            } else if (place == 2) {
-                rank[originalIndex] = "Silver Medal";
-            } else if (place == 3) {
-                rank[originalIndex] = "Bronze Medal";
-            } else {
-                rank[originalIndex] = to_string(place);
-            }
-            place++;
-        }
-        return rank;
+        return res;
     }
 
-    // Solution 3: Array as Map
-    int findMax(vector<int> &score) {
-        int maxScore = 0;
-        for (int s : score) {
-            if (s > maxScore) {
-                maxScore = s;
-            }
+    /**
+     * Solution 2
+     *
+     * Max Heap
+     *
+     * Complexities:
+     *   n - The Size of `score`
+     *   - Time Complexity: O(n * logⁿ)
+     *   - Space Complexity: O(n)
+     */
+    vector<string> solution2(vector<int>& score) {
+        static const char* MEDAL[3] = {"Gold Medal", "Silver Medal", "Bronze Medal"};
+        int n = static_cast<int>(score.size());
+
+        priority_queue<pair<int, int>> pq;
+        for (int i = 0; i < n; ++i) {
+            pq.emplace(score[i], i);
         }
-        return maxScore;
+
+        vector<string> res(n);
+        for (int rank = 1; !pq.empty(); ++rank) {
+            int i = pq.top().second;
+            pq.pop();
+            res[i] = rank <= 3 ? string(MEDAL[rank - 1]) : to_string(rank);
+        }
+
+        return res;
     }
 
-    vector<string> solution3(vector<int> &score) {
-        int N = score.size();
+    /**
+     * Solution 3
+     *
+     * Counting by Score Value
+     *
+     * Complexities:
+     *   n - The Size of `score`
+     *   m - The highest score
+     *   - Time Complexity: O(n + m)
+     *   - Space Complexity: O(m)
+     */
+    vector<string> solution3(vector<int>& score) {
+        static const char* MEDAL[3] = {"Gold Medal", "Silver Medal", "Bronze Medal"};
 
-        // Add the original index of each score to the array
-        // Where the score is the key
-        int M = findMax(score);
-        vector<int> scoreToIndex(M + 1, 0);
-        for (int i = 0; i < N; i++) {
-            scoreToIndex[score[i]] = i + 1;
+        int maxScore = *max_element(score.begin(), score.end());
+        vector<int> pos(maxScore + 1, -1);
+        for (int i = 0; i < static_cast<int>(score.size()); ++i) {
+            pos[score[i]] = i;
         }
 
-        const vector<string> MEDALS = {"Gold Medal", "Silver Medal", "Bronze Medal"};
-
-        // Assign ranks to athletes
-        vector<string> rank(N);
-        int place = 1;
-        for (int i = M; i >= 0; i--) {
-            if (scoreToIndex[i] != 0) {
-                int originalIndex = scoreToIndex[i] - 1;
-                if (place < 4) {
-                    rank[originalIndex] = MEDALS[place - 1];
-                } else {
-                    rank[originalIndex] = to_string(place);
-                }
-                place++;
+        vector<string> res(score.size());
+        int rank = 1;
+        for (int v = maxScore; v >= 0; --v) {
+            if (pos[v] == -1) {
+                continue;
             }
+            res[pos[v]] = rank <= 3 ? string(MEDAL[rank - 1]) : to_string(rank);
+            ++rank;
         }
-        return rank;
+
+        return res;
     }
 };
