@@ -1,8 +1,18 @@
-#include <stdlib.h>
-#include <stdio.h>
+#include <stdio.h>  // snprintf
+#include <stdlib.h> // free, malloc, qsort
+#include <string.h> // memset, strcpy
 
 /**
  * Note: The returned array must be malloced, assume caller calls free().
+ */
+
+/**
+ * Exchange Sort + Linear Rank Search
+ * 
+ * Complexities:
+ *   n - `scoreSize`
+ *   - Time Complexity: O(n²)
+ *   - Space Complexity: O(n)
  */
 char** findRelativeRanks(int* score, int scoreSize, int* returnSize) {
     char** result = (char**)malloc(sizeof(char*) * scoreSize);
@@ -40,49 +50,111 @@ char** findRelativeRanks(int* score, int scoreSize, int* returnSize) {
     return result;
 }
 
+
 // Solution
-int compare(const void* a, const void* b) {
-    return *(int*)b - *(int*)a;
+/**
+ * Solution 1
+ *
+ * Sorting (Score, Index) Pairs
+ * 
+ * Complexities:
+ *   n - `scoreSize`
+ *   - Time Complexity: O(n * logⁿ)
+ *   - Space Complexity: O(n)
+ */
+typedef struct {
+    int score;
+    int idx;
+} Pair;
+
+static int cmpDesc(const void* a, const void* b) {
+    int x = ((const Pair*)a)->score;
+    int y = ((const Pair*)b)->score;
+    return (x < y) - (x > y);
 }
 
-int binSearch(int* a, int n, int val) {
-    int lo = 0, mid, hi = n - 1;
-    while (lo <= hi) {
-        mid = (lo + hi) >> 1;
-        if (a[mid] == val) {
-            break;
-        }
-        if (a[mid] < val) {
-            hi = mid - 1;
-        } else {
-            lo = mid + 1;
-        }
+static char* rankToString(int rank) {
+    static const char *MEDAL[3] = {"Gold Medal", "Silver Medal", "Bronze Medal"};
+    char* s = malloc(13);
+
+    if (rank <= 3) {
+        strcpy(s, MEDAL[rank - 1]);
+    } else {
+        snprintf(s, 13, "%d", rank);
     }
-    return mid;
+
+    return s;
 }
 
-char** solution(int* score, int scoreSize, int* returnSize) {
-    int i, rank, ranks[scoreSize];
-    char** placements = (char**)malloc(scoreSize * sizeof(char*));
-    memcpy(ranks, score, sizeof(ranks));
-    qsort(ranks, scoreSize, sizeof(int), compare);
-    for (i = 0; i < scoreSize; ++i) {
-        rank = binSearch(ranks, scoreSize, score[i]);
-        switch (rank) {
-        case 0:
-            placements[i] = strdup("Gold Medal");
-            break;
-        case 1:
-            placements[i] = strdup("Silver Medal");
-            break;
-        case 2:
-            placements[i] = strdup("Bronze Medal");
-            break;
-        default:
-            placements[i] = (char*)malloc(6 * sizeof(char));
-            sprintf(placements[i], "%d", rank + 1);
-        }
+char** solution1(int* score, int scoreSize, int* returnSize) {
+    Pair* p = malloc(scoreSize * sizeof(Pair));
+
+    for (int i = 0; i < scoreSize; i++) {
+        p[i] = (Pair){score[i], i};
     }
+
+    qsort(p, scoreSize, sizeof(Pair), cmpDesc);
+
+    char** res = malloc(scoreSize * sizeof(char*));
+    for (int r = 0; r < scoreSize; r++) {
+        res[p[r].idx] = rankToString(r + 1);
+    }
+
+    free(p);
     *returnSize = scoreSize;
-    return placements;
+    return res;
+}
+
+/**
+ * Solution 2
+ *
+ * Counting by Score Value
+ * 
+ * Complexities:
+ *   n - `scoreSize`
+ *   m - The highest score
+ *   - Time Complexity: O(n + m)
+ *   - Space Complexity: O(m)
+ */
+static char* rankToString(int rank) {
+    static const char* MEDAL[3] = {"Gold Medal", "Silver Medal", "Bronze Medal"};
+    char* s = malloc(13);
+
+    if (rank <= 3) {
+        strcpy(s, MEDAL[rank - 1]);
+    } else {
+        snprintf(s, 13, "%d", rank);
+    }
+
+    return s;
+}
+
+char** solution2(int* score, int scoreSize, int* returnSize) {
+    int maxScore = 0;
+
+    for (int i = 0; i < scoreSize; i++) {
+        if (score[i] > maxScore) {
+            maxScore = score[i];
+        }
+    }
+
+    int* pos = malloc((maxScore + 1) * sizeof(int));
+    memset(pos, -1, (maxScore + 1) * sizeof(int));
+
+    for (int i = 0; i < scoreSize; i++) {
+        pos[score[i]] = i;
+    }
+
+    char** res = malloc(scoreSize * sizeof(char*));
+    int rank = 1;
+
+    for (int v = maxScore; v >= 0; v--) {
+        if (pos[v] != -1) {
+            res[pos[v]] = rankToString(rank++);
+        }
+    }
+
+    free(pos);
+    *returnSize = scoreSize;
+    return res;
 }
