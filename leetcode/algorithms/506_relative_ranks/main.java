@@ -1,11 +1,22 @@
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.PriorityQueue;
 
 class RelativeRanks {
+    /**
+     * Sorting + Linear Search
+     *
+     * Complexities:
+     *   n - The Size of `score`
+     *   - Time Complexity: O(n²)
+     *   - Space Complexity: O(n)
+     */
     public String[] findRelativeRanks(int[] score) {
         String[] result = new String[score.length];
+
         Integer[] sortedScore = Arrays.stream(score).boxed().toArray(Integer[]::new).clone();
         Arrays.sort(sortedScore, Collections.reverseOrder());
+
         for (int i = 0; i < score.length; i++) {
             switch (Arrays.asList(sortedScore).indexOf(score[i])) {
                 case 0:
@@ -22,71 +33,104 @@ class RelativeRanks {
                     break;
             }
         }
+
         return result;
     }
 
 
     // Solution
-    // Solution 1
-    /*
-     * Example:
-     * 
-     * nums[i] : [10, 3, 8, 9, 4]
-     * pair[i][0] : [10, 3, 8, 9, 4]
-     * pair[i][1] : [ 0, 1, 2, 3, 4]
-     * 
-     * After sort:
-     * pair[i][0] : [10, 9, 8, 4, 3]
-     * pair[i][1] : [ 0, 3, 2, 4, 1]
+    /**
+     * Solution 1
+     *
+     * Sorting (Index Array)
+     *
+     * Complexities:
+     *   n - The Size of `score`
+     *   - Time Complexity: O(n * logⁿ)
+     *   - Space Complexity: O(n)
      */
     public String[] solution1(int[] score) {
-        int[][] pair = new int[score.length][2];
+        int n = score.length;
 
-        for (int i = 0; i < score.length; i++) {
-            pair[i][0] = score[i];
-            pair[i][1] = i;
+        Integer[] idx = new Integer[n];
+        for (int i = 0; i < n; i++) {
+            idx[i] = i;
         }
 
-        Arrays.sort(pair, (a, b) -> (b[0] - a[0]));
+        Arrays.sort(idx, (a, b) -> score[b] - score[a]);
 
-        String[] result = new String[score.length];
-
-        for (int i = 0; i < score.length; i++) {
-            if (i == 0) {
-                result[pair[i][1]] = "Gold Medal";
-            } else if (i == 1) {
-                result[pair[i][1]] = "Silver Medal";
-            } else if (i == 2) {
-                result[pair[i][1]] = "Bronze Medal";
-            } else {
-                result[pair[i][1]] = (i + 1) + "";
-            }
+        String[] result = new String[n];
+        for (int rank = 0; rank < n; rank++) {
+            result[idx[rank]] = medal(rank);
         }
 
         return result;
     }
 
-    // Solution 2: Dimension array
-    public String[] solution2(int[] score) {
-        Integer[] index = new Integer[score.length];
+    private String medal(int rank) {
+        return switch (rank) {
+            case 0 -> "Gold Medal";
+            case 1 -> "Silver Medal";
+            case 2 -> "Bronze Medal";
+            default -> String.valueOf(rank + 1);
+        };
+    }
 
-        for (int i = 0; i < score.length; i++) {
-            index[i] = i;
+    /**
+     * Solution 2
+     *
+     * Max Heap (Priority Queue)
+     *
+     * Complexities:
+     *   n - The Size of `score`
+     *   - Time Complexity: O(n * logⁿ)
+     *   - Space Complexity: O(n)
+     */
+    public String[] solution2(int[] score) {
+        int n = score.length;
+
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> b[0] - a[0]);
+        for (int i = 0; i < n; i++) {
+            pq.offer(new int[] { score[i], i });
         }
 
-        Arrays.sort(index, (a, b) -> (score[b] - score[a]));
+        String[] result = new String[n];
+        for (int rank = 0; rank < n; rank++) {
+            result[pq.poll()[1]] = medal(rank);
+        }
 
-        String[] result = new String[score.length];
+        return result;
+    }
 
-        for (int i = 0; i < score.length; i++) {
-            if (i == 0) {
-                result[index[i]] = "Gold Medal";
-            } else if (i == 1) {
-                result[index[i]] = "Silver Medal";
-            } else if (i == 2) {
-                result[index[i]] = "Bronze Medal";
-            } else {
-                result[index[i]] = (i + 1) + "";
+    /**
+     * Solution 3
+     *
+     * Counting Sort (Bucket by Score)
+     *
+     * Complexities:
+     *   n - The Size of `score`
+     *   m - The highest score
+     *   - Time Complexity: O(n + m)
+     *   - Space Complexity: O(m)
+     */
+    public String[] solution3(int[] score) {
+        int n = score.length, max = 0;
+        for (int s : score) {
+            max = Math.max(max, s);
+        }
+
+        int[] bucket = new int[max + 1];
+        Arrays.fill(bucket, -1);
+        for (int i = 0; i < n; i++) {
+            bucket[score[i]] = i;
+        }
+
+        String[] result = new String[n];
+
+        int rank = 0;
+        for (int s = max; s >= 0; s--) {
+            if (bucket[s] != -1) {
+                result[bucket[s]] = medal(rank++);
             }
         }
 
