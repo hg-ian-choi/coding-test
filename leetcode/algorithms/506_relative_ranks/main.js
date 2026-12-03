@@ -1,4 +1,12 @@
 /**
+ * Sort Copy + Linear Search (indexOf)
+ *
+ * Complexities:
+ *   n - The Size of `score`
+ *   - Time Complexity: O(n²)
+ *   - Space Complexity: O(n)
+ */
+/**
  * @param {number[]} score
  * @return {string[]}
  */
@@ -23,33 +31,104 @@ var findRelativeRanks = function (score) {
 
 
 // Solution
-var solution = function (score) {
-  const ranks = new MaxPriorityQueue();
+/**
+ * Solution 1
+ *
+ * Index Sorting
+ *
+ * Complexities:
+ *   n - The Size of `score`
+ *   - Time Complexity: O(n * logⁿ)
+ *   - Space Complexity: O(n)
+ */
+/**
+ * @param {number[]} score
+ * @return {string[]}
+ */
+var solution1 = function (score) {
+  const n = score.length;
+  const medals = ["Gold Medal", "Silver Medal", "Bronze Medal"];
 
-  for (let i = 0; i < score.length; i++) {
-    ranks.enqueue(i, score[i]);
+  const order = Array.from({ length: n }, (_, i) => i).sort(
+    (a, b) => score[b] - score[a],
+  );
+
+  const result = new Array(n);
+  order.forEach((idx, rank) => {
+    result[idx] = rank < 3 ? medals[rank] : String(rank + 1);
+  });
+
+  return result;
+};
+
+/**
+ * Solution 2
+ *
+ * Sort Copy + Hash Map
+ *
+ * Complexities:
+ *   n - The Size of `score`
+ *   - Time Complexity: O(n * logⁿ)
+ *   - Space Complexity: O(n)
+ */
+/**
+ * @param {number[]} score
+ * @return {string[]}
+ */
+var solution2 = function (score) {
+  const medals = ["Gold Medal", "Silver Medal", "Bronze Medal"];
+  const sorted = [...score].sort((a, b) => b - a);
+
+  const rankOf = new Map();
+  sorted.forEach((s, rank) => rankOf.set(s, rank));
+
+  return score.map((s) => {
+    const rank = rankOf.get(s);
+    return rank < 3 ? medals[rank] : String(rank + 1);
+  });
+};
+
+/**
+ * Solution 3
+ *
+ * Counting Sort (Score as Index)
+ *
+ * Complexities:
+ *   n - The Size of `score`
+ *   m - The highest score
+ *   - Time Complexity: O(n + m)
+ *   - Space Complexity: O(m)
+ */
+/**
+ * @param {number[]} score
+ * @return {string[]}
+ */
+var solution3 = function (score) {
+  const medals = ["Gold Medal", "Silver Medal", "Bronze Medal"];
+
+  let max = 0;
+  for (const s of score) {
+    if (s > max) {
+      max = s;
+    }
   }
 
-  for (let i = 0; i < score.length; i++) {
-    const item = ranks.dequeue();
-    let rank;
+  const pos = new Int32Array(max + 1).fill(-1);
+  score.forEach((s, i) => {
+    pos[s] = i;
+  });
 
-    switch (i) {
-      case 0:
-        rank = "Gold Medal";
-        break;
-      case 1:
-        rank = "Silver Medal";
-        break;
-      case 2:
-        rank = "Bronze Medal";
-        break;
-      default:
-        rank = (i + 1).toString();
+  const result = new Array(score.length);
+  let rank = 0;
+
+  for (let s = max; s >= 0; s--) {
+    if (pos[s] === -1) {
+      continue;
     }
 
-    score[item.element] = rank;
+    result[pos[s]] = rank < 3 ? medals[rank] : String(rank + 1);
+    rank++;
   }
 
-  return score;
+  return result;
 };
