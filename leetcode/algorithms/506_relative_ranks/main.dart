@@ -1,6 +1,12 @@
-import 'dart:math';
-
 class RelativeRanks {
+  /**
+   * Sorting + Linear Search
+   *
+   * Complexities:
+   *   n - The Size of `score`
+   *   - Time Complexity: O(n²)
+   *   - Space Complexity: O(n)
+   */
   List<String> findRelativeRanks(List<int> score) {
     List<String> result = List<String>.filled(score.length, "");
 
@@ -22,34 +28,91 @@ class RelativeRanks {
     return result;
   }
 
+
   // Solution
-  List<String> solution(List<int> score) {
-    // Convert the list of scores to a map where the key is the index and the value is the score
-    Map<int, int> map = score.asMap();
+  String _label(int rank) => switch (rank) {
+    0 => 'Gold Medal',
+    1 => 'Silver Medal',
+    2 => 'Bronze Medal',
+    _ => '${rank + 1}',
+  };
 
-    // Initialize an empty list to store the ranks
-    List<String> ans = List.generate(score.length, (_) => '');
+  /**
+   * Solution 1
+   *
+   * Index Sorting
+   *
+   * Complexities:
+   *   n - The Size of `score`
+   *   - Time Complexity: O(n * logⁿ)
+   *   - Space Complexity: O(n)
+   */
+  List<String> solution1(List<int> score) {
+    final n = score.length;
+    final order = List<int>.generate(n, (i) => i)
+      ..sort((a, b) => score[b].compareTo(score[a]));
 
-    // Define the medals
-    final medals = ["Gold Medal", "Silver Medal", "Bronze Medal"];
-
-    // Sort the entries of the map in descending order of the scores
-    final entries = map.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-
-    // Assign the medals to the top three scores
-    for (int i = 0; i < min(3, score.length); i++) {
-      final key = entries[i].key;
-      ans[key] = medals[i];
+    final res = List<String>.filled(n, '');
+    for (var rank = 0; rank < n; rank++) {
+      res[order[rank]] = _label(rank);
     }
 
-    // Assign the placement number as the rank for the rest of the scores
-    for (int i = 3; i < score.length; i++) {
-      final key = entries[i].key;
-      ans[key] = "${i + 1}";
+    return res;
+  }
+
+  /**
+   * Solution 2
+   *
+   * Sorting + Hash Map
+   *
+   * Complexities:
+   *   n - The Size of `score`
+   *   - Time Complexity: O(n * logⁿ)
+   *   - Space Complexity: O(n)
+   */
+  List<String> solution2(List<int> score) {
+    final sorted = List<int>.of(score)..sort((a, b) => b.compareTo(a));
+
+    final rankOf = <int, int>{
+      for (var i = 0; i < sorted.length; i++) sorted[i]: i,
+    };
+
+    return [for (final s in score) _label(rankOf[s]!)];
+  }
+
+  /**
+   * Solution 3
+   *
+   * Bucket Indexing
+   *
+   * Complexities:
+   *   n - The Size of `score`
+   *   m - The highest score
+   *   - Time Complexity: O(n + m)
+   *   - Space Complexity: O(m)
+   */
+  List<String> solution3(List<int> score) {
+    var maxScore = 0;
+    for (final s in score) {
+      if (s > maxScore) {
+        maxScore = s;
+      }
     }
 
-    // Return the list of ranks
-    return ans;
+    final owner = List<int>.filled(maxScore + 1, -1);
+    for (var i = 0; i < score.length; i++) {
+      owner[score[i]] = i;
+    }
+
+    final res = List<String>.filled(score.length, '');
+    var rank = 0;
+    for (var v = maxScore; v >= 0; v--) {
+      final i = owner[v];
+      if (i != -1) {
+        res[i] = _label(rank++);
+      }
+    }
+
+    return res;
   }
 }
