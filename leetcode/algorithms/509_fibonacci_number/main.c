@@ -1,55 +1,150 @@
-#include <math.h>
+#include <math.h>   // sqrt, pow, round
+#include <string.h> // memset
 
+/**
+ * Naive Recursion
+ * 
+ * Complexities:
+ *   n - `n`
+ *   - Time Complexity: O(φⁿ) ≈ O(1.618ⁿ)
+ *   - Space Complexity: O(n)
+ */
 int fib(int n) {
     if (n == 0) {
         return 0;
     }
+
     if (n == 1) {
         return 1;
     }
+
     return fib(n - 1) + fib(n - 2);
 }
 
-// Solution 1: Fastest Approach
+
+// Solution
+/**
+ * Solution 1
+ * 
+ * Naive Recursion
+ * 
+ * Complexities:
+ *   n - `n`
+ *   - Time Complexity: O(φⁿ) ≈ O(1.618ⁿ)
+ *   - Space Complexity: O(n)
+ */
 int solution1(int n) {
-    int fib_nums[47] = {
-        0,         1,         1,         2,          3,         5,
-        8,         13,        21,        34,         55,        89,
-        144,       233,       377,       610,        987,       1597,
-        2584,      4181,      6765,      10946,      17711,     28657,
-        46368,     75025,     121393,    196418,     317811,    514229,
-        832040,    1346269,   2178309,   3524578,    5702887,   9227465,
-        14930352,  24157817,  39088169,  63245986,   102334155, 165580141,
-        267914296, 433494437, 701408733, 1134903170, 1836311903
-    };
-    return fib_nums[n];
+    if (n < 2) {
+        return n;
+    }
+
+    return fib(n - 1) + fib(n - 2);
 }
 
-// Solution 2: Recursive Approach
+/**
+ * Solution 2
+ * 
+ * Top-down DP (Memoization)
+ * 
+ * Complexities:
+ *   n - `n`
+ *   - Time Complexity: O(n)
+ *   - Space Complexity: O(n)
+ */
+static int memo[31];
+
+static int helper(int n) {
+    if (n < 2) {
+        return n;
+    }
+
+    if (memo[n] != -1) {
+        return memo[n];
+    }
+
+    return memo[n] = helper(n - 1) + helper(n - 2);
+}
+
 int solution2(int n) {
-    if (n <= 1) {
-        return n;
-    }
-    return solution2(n - 1) + solution2(n - 2);
+    memset(memo, -1, sizeof(memo));
+
+    return helper(n);
 }
 
-// Solution 3: Dynamic Programming Tabulation
+/**
+ * Solution 3
+ * 
+ * Bottom-up DP with Two Variables
+ * 
+ * Complexities:
+ *   n - `n`
+ *   - Time Complexity: O(logⁿ)
+ *   - Space Complexity: O(1)
+ */
 int solution3(int n) {
-    if (n <= 1) {
+    if (n < 2) {
         return n;
     }
-    int f[n + 1];
-    f[0] = 0;
-    f[1] = 1;
+
+    int prev = 0, cur = 1;
     for (int i = 2; i <= n; i++) {
-        f[i] = f[i - 1] + f[i - 2];
+        int next = prev + cur;
+        prev = cur;
+        cur = next;
     }
-    return f[n];
+
+    return cur;
 }
 
-// Solution 4: Math Formula
+/**
+ * Solution 4
+ * 
+ * Matrix Exponentiation
+ * 
+ * Complexities:
+ *   n - `n`
+ *   - Time Complexity: O(n)
+ *   - Space Complexity: O(n)
+ */
+static void mul(long long a[2][2], long long b[2][2]) {
+    long long r[2][2] = {
+        {a[0][0] * b[0][0] + a[0][1] * b[1][0], a[0][0] * b[0][1] + a[0][1] * b[1][1]},
+        {a[1][0] * b[0][0] + a[1][1] * b[1][0], a[1][0] * b[0][1] + a[1][1] * b[1][1]},
+    };
+
+    for (int i = 0; i < 2; i++) {
+        for (int j = 0; j < 2; j++) {
+            a[i][j] = r[i][j];
+        }
+    }
+}
+
 int solution4(int n) {
-    double sqrt5 = sqrt(5);
-    double fibN = pow((1 + sqrt5) / 2, n) - pow((1 - sqrt5) / 2, n);
-    return round(fibN / sqrt5);
+    long long res[2][2]  = {{1, 0}, {0, 1}};
+    long long base[2][2] = {{1, 1}, {1, 0}};
+
+    while (n > 0) {
+        if (n & 1) {
+            mul(res, base);
+        }
+
+        mul(base, base);
+        n >>= 1;
+    }
+
+    return (int)res[0][1];
+}
+
+/**
+ * Solution 5
+ * 
+ * Binet's Formula
+ * 
+ * Complexities:
+ *   - Time Complexity: O(1)
+ *   - Space Complexity: O(1)
+ */
+int solution5(int n) {
+    double phi = (1.0 + sqrt(5.0)) / 2.0;
+    return (int)round(pow(phi, n) / sqrt(5.0));
 }
