@@ -37,7 +37,7 @@ var solution1 = function (n) {
     return n;
   }
 
-  return fib(n - 1) + fib(n - 2);
+  return solution1(n - 1) + solution1(n - 2);
 };
 
 /**

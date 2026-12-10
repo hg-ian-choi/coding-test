@@ -1,7 +1,16 @@
-from functools import lru_cache
+from functools import cache
+import math
 
 
 class FibonacciNumber:
+    """
+    # Naive Recursion
+    #
+    # Complexities:
+    #   n - `n`
+    #   - Time Complexity: O(φⁿ) ≈ O(1.618ⁿ)
+    #   - Space Complexity: O(n)
+    """
     def fib(self, n: int) -> int:
         if n == 0:
             return 0
@@ -12,53 +21,136 @@ class FibonacciNumber:
 
 
     # Solution
-    # Solution 1: naive recursive
+    """
+    # Solution 1
+    #
+    # Naive Recursion
+    #
+    # Complexities:
+    #   n - `n`
+    #   - Time Complexity: O(φⁿ) ≈ O(1.618ⁿ)
+    #   - Space Complexity: O(n)
+    """
     def solution1(self, n: int) -> int:
-        if n == 0:
-            return 0
-        if n == 1:
-            return 1
-        return self.bestSolution1(n - 1) + self.bestSolution1(n - 2)
-
-    # Solution 2: memoized recursive
-    memo = {}
-    def solution2(self, n: int) -> int:
-        if n == 0:
-            return 0
-        if n == 1:
-            return 1
-        if n - 1 not in self.memo:
-            self.memo[n - 1] = self.bestSolution2(n - 1)
-        if n - 2 not in self.memo:
-            self.memo[n - 2] = self.bestSolution2(n - 2)
-        return self.memo[n - 1] + self.memo[n - 2]
-
-    # Solution 3: textbook LRU cache
-    @lru_cache(maxsize=None)
-    def solution3(self, n: int) -> int:
         if n < 2:
             return n
-        return self.bestSolution3(n - 1) + self.bestSolution3(n - 2)
 
-    # Solution 4: iterative space-optimized
+        return self.solution1(n - 1) + self.solution1(n - 2)
+
+    """
+    # Solution 2
+    #
+    # Memoization (Top-Down DP)
+    #
+    # Complexities:
+    #   n - `n`
+    #   - Time Complexity: O(n)
+    #   - Space Complexity: O(n)
+    """
+    def solution2(self, n: int) -> int:
+        @cache
+        def f(k: int) -> int:
+            if k < 2:
+                return k
+            return f(k - 1) + f(k - 2)
+
+        return f(n)
+
+    """
+    # Solution 3
+    #
+    # Memoization (Top-Down DP)
+    #
+    # Complexities:
+    #   n - `n`
+    #   - Time Complexity: O(n)
+    #   - Space Complexity: O(n)
+    """
+    def solution3(self, n: int) -> int:
+        memo = {0: 0, 1: 1}
+
+        def f(k: int) -> int:
+            if k not in memo:
+                memo[k] = f(k - 1) + f(k - 2)
+            return memo[k]
+
+        return f(n)
+
+    """
+    # Solution 4
+    #
+    # Tabulation (Bottom-Up DP)
+    #
+    # Complexities:
+    #   n - `n`
+    #   - Time Complexity: O(n)
+    #   - Space Complexity: O(n)
+    """
     def solution4(self, n: int) -> int:
-        if n == 0:
-            return 0
-        memo = [0, 1]
-        for _ in range(2, n + 1):
-            memo = [memo[-1], memo[-1] + memo[-2]]
-        return memo[-1]
+        if n < 2:
+            return n
 
-    # Solution 5: tuple
+        dp = [0] * (n + 1)
+        dp[1] = 1
+        for i in range(2, n + 1):
+            dp[i] = dp[i - 1] + dp[i - 2]
+
+        return dp[n]
+
+    """
+    # Solution 5
+    #
+    # Space-Optimized DP
+    #
+    # Complexities:
+    #   n - `n`
+    #   - Time Complexity: O(n)
+    #   - Space Complexity: O(1)
+    """
     def solution5(self, n: int) -> int:
-        if n == 0:
-            return 0
-        memo = (0, 1)
-        for _ in range(2, n + 1):
-            memo = (memo[-1], memo[-1] + memo[-2])
-        return memo[-1]
+        a, b = 0, 1
 
-    # Solution 6: golden ratio
+        for _ in range(n):
+            a, b = b, a + b
+
+        return a
+
+    """
+    # Solution 6
+    #
+    # Matrix Exponentiation
+    #
+    # Complexities:
+    #   n - `n`
+    #   - Time Complexity: O(logⁿ)
+    #   - Space Complexity: O(1)
+    """
     def solution6(self, n: int) -> int:
-        golden_ratio = (1 + 5**0.5) / 2
-        return int((golden_ratio**n + 1) / 5**0.5)
+        def mul(A, B):
+            return [
+                [A[0][0] * B[0][0] + A[0][1] * B[1][0], A[0][0] * B[0][1] + A[0][1] * B[1][1]],
+                [A[1][0] * B[0][0] + A[1][1] * B[1][0], A[1][0] * B[0][1] + A[1][1] * B[1][1]],
+            ]
+
+        result = [[1, 0], [0, 1]]
+        base = [[1, 1], [1, 0]]
+        while n:
+            if n & 1:
+                result = mul(result, base)
+            base = mul(base, base)
+            n >>= 1
+
+        return result[0][1]
+
+    """
+    # Solution 7
+    #
+    # Binet's Formula
+    #
+    # Complexities:
+    #   - Time Complexity: O(1)
+    #   - Space Complexity: O(1)
+    """
+    def solution7(self, n: int) -> int:
+        phi = (1 + math.sqrt(5)) / 2
+        return round(phi ** n / math.sqrt(5))

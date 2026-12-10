@@ -8,13 +8,11 @@ class FibonacciNumber {
      *   - Space Complexity: O(n)
      */
     public int fib(int n) {
-        if (n == 0) {
-            return 0;
-        } else if (n == 1) {
-            return 1;
-        } else {
-            return fib(n - 1) + fib(n - 2);
+        if (n < 2) {
+            return n;
         }
+
+        return fib(n - 1) + fib(n - 2);
     }
 
 
@@ -34,7 +32,7 @@ class FibonacciNumber {
             return n;
         }
 
-        return fib(n - 1) + fib(n - 2);
+        return solution1(n - 1) + solution1(n - 2);
     }
 
     /**
