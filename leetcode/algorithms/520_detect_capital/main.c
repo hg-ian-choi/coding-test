@@ -1,6 +1,14 @@
-#include <stdbool.h>
-#include <string.h>
+#include <ctype.h>   // isupper
+#include <stdbool.h> // bool
 
+/**
+ * Adjacent Case Consistency Check
+ * 
+ * Complexities:
+ *   n - The Length of `word`
+ *   - Time Complexity: O(n)
+ *   - Space Complexity: O(1)
+ */
 bool detectCapitalUse(char* word) {
     for (int i = 1; i < word[i] != '\0'; i++) {
         if (i > 1) {
@@ -19,22 +27,54 @@ bool detectCapitalUse(char* word) {
 }
 
 // Solution
-bool solution(char* word) {
-    if (strlen(word) < 2) {
+/**
+ * Solution 1
+ * 
+ * Uppercase Counting
+ * 
+ * Complexities:
+ *   n - The Length of `word`
+ *   - Time Complexity: O(n)
+ *   - Space Complexity: O(1)
+ */
+bool solution1(char* word) {
+    int upper = 0, n = 0;
+
+    for (; word[n]; n++) {
+        if (isupper((unsigned char)word[n])) {
+            upper++;
+        }
+    }
+
+    return upper == 0 || upper == n || (upper == 1 && isupper((unsigned char)word[0]));
+}
+
+/**
+ * Solution 2
+ * 
+ * Case Consistency from Second Letter
+ * 
+ * Complexities:
+ *   n - The Length of `word`
+ *   - Time Complexity: O(n)
+ *   - Space Complexity: O(1)
+ */
+bool solution2(char* word) {
+    if (word[1] == '\0') {
         return true;
     }
-    if (word[0] < 'a' && word[1] < 'a') {
-        for (int i = 2; i < word[i] != '\0'; i++) {
-            if (word[i] > 'Z') {
-                return false;
-            }
-        }
-    } else {
-        for (int i = 1; i < word[i] != '\0'; i++) {
-            if (word[i] < 'a') {
-                return false;
-            }
+
+    bool secondUpper = isupper((unsigned char)word[1]);
+
+    if (!isupper((unsigned char)word[0]) && secondUpper) {
+        return false;
+    }
+
+    for (int i = 2; word[i]; i++) {
+        if ((bool)isupper((unsigned char)word[i]) != secondUpper) {
+            return false;
         }
     }
+
     return true;
 }
