@@ -1,8 +1,19 @@
-#include <string>
+#include <algorithm> // std::all_of, std::count_if
+#include <cctype>    // std::isupper
+#include <cstddef>   // std::ptrdiff_t
+#include <string>    // std::string
 using namespace std;
 
 class DetectCapital {
 public:
+    /**
+     * Adjacent Case Consistency Check
+     *
+     * Complexities:
+     *   n - The Length of `word`
+     *   - Time Complexity: O(n)
+     *   - Space Complexity: O(1)
+     */
     bool detectCapitalUse(string word) {
         for (int i = 1; i < word.size(); i++) {
             if (i > 1) {
@@ -20,24 +31,53 @@ public:
         return true;
     }
 
+
     // Solution
-    bool solution(string word) {
-        if (word.length() < 2) {
+    /**
+     * Solution 1
+     *
+     * Uppercase Counting
+     *
+     * Complexities:
+     *   n - The Length of `word`
+     *   - Time Complexity: O(n)
+     *   - Space Complexity: O(1)
+     */
+    static bool isUpper1(char c) {
+        return isupper(static_cast<unsigned char>(c));
+    }
+
+    bool solution1(const string& word) {
+        auto upper = count_if(word.begin(), word.end(), isUpper1);
+        auto n = static_cast<ptrdiff_t>(word.size());
+
+        return upper == 0 || upper == n || (upper == 1 && isUpper1(word[0]));
+    }
+
+    /**
+     * Solution 2
+     *
+     * Case Consistency from Second Letter
+     *
+     * Complexities:
+     *   n - The Length of `word`
+     *   - Time Complexity: O(n)
+     *   - Space Complexity: O(1)
+     */
+    static bool isUpper2(char c) {
+        return isupper(static_cast<unsigned char>(c));
+    }
+
+    bool solution2(const string& word) {
+        if (word.size() == 1) {
             return true;
         }
-        if (isupper(word[0]) && isupper(word[1])) {
-            for (int i = 2; i < word.length(); i++) {
-                if (islower(word[i])) {
-                    return false;
-                }
-            }
-        } else {
-            for (int i = 1; i < word.length(); i++) {
-                if (isupper(word[i])) {
-                    return false;
-                }
-            }
+
+        bool second = isUpper2(word[1]);
+        if (!isUpper2(word[0]) && second) {
+            return false;
         }
-        return true;
+
+        return all_of(word.begin() + 1, word.end(), [second](char c) { return isUpper2(c) == second; });
     }
 };
