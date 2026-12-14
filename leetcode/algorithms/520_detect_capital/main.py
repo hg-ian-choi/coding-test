@@ -1,4 +1,15 @@
+import re
+
+
 class DetectCapital:
+    """
+    # Adjacent Case Consistency Check
+    #
+    # Complexities:
+    #   n - The Length of `word`
+    #   - Time Complexity: O(n)
+    #   - Space Complexity: O(1)
+    """
     def detectCapitalUse(self, word: str) -> bool:
         return (
             word == word.lower()
@@ -8,16 +19,59 @@ class DetectCapital:
 
 
     # Solution
+    """
     # Solution 1
+    #
+    # Built-in Case Checks
+    #
+    # Complexities:
+    #   n - The Length of `word`
+    #   - Time Complexity: O(n)
+    #   - Space Complexity: O(1)
+    """
     def solution1(self, word: str) -> bool:
         return word.isupper() or word.islower() or word.istitle()
 
+    """
     # Solution 2
+    #
+    # Uppercase Counting
+    #
+    # Complexities:
+    #   n - The Length of `word`
+    #   - Time Complexity: O(n)
+    #   - Space Complexity: O(1)
+    """
     def solution2(self, word: str) -> bool:
-        c = 0
+        upper = sum(c.isupper() for c in word)
+        return (
+            upper == 0
+            or upper == len(word)
+            or (upper == 1 and word[0].isupper())
+        )
 
-        for i in word:
-            if i == i.upper():
-                c += 1
+    """
+    # Solution 3
+    #
+    # Case Conversion Comparison
+    #
+    # Complexities:
+    #   n - The Length of `word`
+    #   - Time Complexity: O(n)
+    #   - Space Complexity: O(n)
+    """
+    def solution3(self, word: str) -> bool:
+        return word in (word.upper(), word.lower(), word.capitalize())
 
-        return c == len(word) or (c == 1 and word[0] == word[0].upper()) or c == 0
+    """
+    # Solution 4
+    #
+    # Regular Expression Matching
+    #
+    # Complexities:
+    #   n - The Length of `word`
+    #   - Time Complexity: O(n)
+    #   - Space Complexity: O(1)
+    """
+    def solution4(self, word: str) -> bool:
+        return re.fullmatch(r"[A-Z]+|[a-z]+|[A-Z][a-z]*", word) is not None
