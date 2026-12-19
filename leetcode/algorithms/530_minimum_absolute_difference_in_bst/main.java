@@ -1,4 +1,6 @@
-import java.util.TreeSet;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 class MinimumAbsoluteDifferenceInBST {
     public class TreeNode {
@@ -20,6 +22,15 @@ class MinimumAbsoluteDifferenceInBST {
         }
     }
 
+    /**
+     * In-order Traversal (Previous Value Tracking)
+     * 
+     * Complexities:
+     *   n - The Number of Nodes in `node`
+     *   h - The Recursion Stack O(logⁿ) / O(n)
+     *   - Time Complexity: O(n)
+     *   - Space Complexity: O(h)
+     */
     int min = Double.valueOf(Math.pow(10, 5)).intValue();
     int prevValue = -1;
 
@@ -42,50 +53,117 @@ class MinimumAbsoluteDifferenceInBST {
 
 
     // Solution
-    // Solution 1: In-Order traverse
-    int solution1Min = Integer.MAX_VALUE;
-    Integer solution1Prev = null;
+    /**
+     * Solution 1
+     *
+     * In-order Traversal (Previous Node Tracking)
+     * 
+     * Complexities:
+     *   n - The Number of Nodes in `node`
+     *   h - The Recursion Stack O(logⁿ) / O(n)
+     *   - Time Complexity: O(n)
+     *   - Space Complexity: O(h)
+     */
+    private Integer prev1 = null;
+    private int min1 = Integer.MAX_VALUE;
 
     public int solution1(TreeNode root) {
-        if (root == null) {
-            return solution1Min;
-        }
-
-        solution1(root.left);
-
-        if (solution1Prev != null) {
-            solution1Min = Math.min(solution1Min, root.val - solution1Prev);
-        }
-        solution1Prev = root.val;
-
-        solution1(root.right);
-
-        return solution1Min;
+        inorder(root);
+        return min;
     }
 
-    // Solution 2: Pre-Order traverse
-    TreeSet<Integer> solution2Set = new TreeSet<Integer>();
-    int solution2Min = Integer.MAX_VALUE;
+    private void inorder(TreeNode node) {
+        if (node == null) {
+            return;
+        }
 
+        inorder(node.left);
+
+        if (prev1 != null) {
+            min1 = Math.min(min1, node.val - prev1);
+        }
+        prev1 = node.val;
+
+        inorder(node.right);
+    }
+
+    /**
+     * Solution 2
+     *
+     * Iterative In-order Traversal (Explicit Stack)
+     * 
+     * Complexities:
+     *   n - The Number of Nodes in `node`
+     *   h - The Recursion Stack O(logⁿ) / O(n)
+     *   - Time Complexity: O(n)
+     *   - Space Complexity: O(h)
+     */
     public int solution2(TreeNode root) {
-        if (root == null) {
-            return solution2Min;
+        Deque<TreeNode> stack = new ArrayDeque<>();
+        TreeNode cur2 = root;
+        Integer prev2 = null;
+        int min2 = Integer.MAX_VALUE;
+
+        while (cur2 != null || !stack.isEmpty()) {
+            while (cur2 != null) {
+                stack.push(cur2);
+                cur2 = cur2.left;
+            }
+            cur2 = stack.pop();
+
+            if (prev2 != null) {
+                min2 = Math.min(min2, cur2.val - prev2);
+            }
+            prev2 = cur2.val;
+
+            cur2 = cur2.right;
         }
 
-        if (!solution2Set.isEmpty()) {
-            if (solution2Set.floor(root.val) != null) {
-                solution2Min = Math.min(solution2Min, root.val - solution2Set.floor(root.val));
-            }
-            if (solution2Set.ceiling(root.val) != null) {
-                solution2Min = Math.min(solution2Min, solution2Set.ceiling(root.val) - root.val);
+        return min2;
+    }
+
+    /**
+     * Solution 3
+     *
+     * Morris Traversal
+     * 
+     * Complexities:
+     *   n - The Number of Nodes in `node`
+     *   - Time Complexity: O(n)
+     *   - Space Complexity: O(1)
+     */
+    public int solution3(TreeNode root) {
+        int min3 = Integer.MAX_VALUE;
+        Integer prev3 = null;
+        TreeNode cur3 = root;
+
+        while (cur3 != null) {
+            if (cur3.left == null) {
+                if (prev3 != null) {
+                    min3 = Math.min(min3, cur3.val - prev3);
+                }
+                prev3 = cur3.val;
+                cur3 = cur3.right;
+            } else {
+                TreeNode pred = cur3.left;
+                while (pred.right != null && pred.right != cur3) {
+                    pred = pred.right;
+                }
+
+                if (pred.right == null) {
+                    pred.right = cur3;
+                    cur3 = cur3.left;
+                } else {
+                    pred.right = null;
+                    if (prev3 != null) {
+                        min3 = Math.min(min3, cur3.val - prev3);
+                    }
+                    prev3 = cur3.val;
+                    cur3 = cur3.right;
+                }
             }
         }
 
-        solution2Set.add(root.val);
-
-        solution2(root.left);
-        solution2(root.right);
-
-        return solution2Min;
+        return min3;
     }
 }
