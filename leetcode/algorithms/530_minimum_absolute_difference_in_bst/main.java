@@ -1,4 +1,3 @@
-
 import java.util.ArrayDeque;
 import java.util.Deque;
 
@@ -27,7 +26,7 @@ class MinimumAbsoluteDifferenceInBST {
      * 
      * Complexities:
      *   n - The Number of Nodes in `node`
-     *   h - The Recursion Stack O(logⁿ) / O(n)
+     *   h - The Recursion Stack O(logⁿ)~O(n)
      *   - Time Complexity: O(n)
      *   - Space Complexity: O(h)
      */
@@ -60,7 +59,7 @@ class MinimumAbsoluteDifferenceInBST {
      * 
      * Complexities:
      *   n - The Number of Nodes in `node`
-     *   h - The Recursion Stack O(logⁿ) / O(n)
+     *   h - The Recursion Stack O(logⁿ)~O(n)
      *   - Time Complexity: O(n)
      *   - Space Complexity: O(h)
      */
@@ -94,7 +93,7 @@ class MinimumAbsoluteDifferenceInBST {
      * 
      * Complexities:
      *   n - The Number of Nodes in `node`
-     *   h - The Recursion Stack O(logⁿ) / O(n)
+     *   h - The Recursion Stack O(logⁿ)~O(n)
      *   - Time Complexity: O(n)
      *   - Space Complexity: O(h)
      */

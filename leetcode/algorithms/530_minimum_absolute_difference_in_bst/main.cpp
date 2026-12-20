@@ -22,7 +22,7 @@ public:
      *
      * Complexities:
      *   n - The Number of Nodes in `node`
-     *   h - The Recursion Stack O(logⁿ) / O(n)
+     *   h - The Recursion Stack O(logⁿ)~O(n)
      *   - Time Complexity: O(n)
      *   - Space Complexity: O(h)
      */
@@ -90,7 +90,7 @@ public:
      *
      * Complexities:
      *   n - The Number of Nodes in `node`
-     *   h - The Recursion Stack O(logⁿ) / O(n)
+     *   h - The Recursion Stack O(logⁿ)~O(n)
      *   - Time Complexity: O(n)
      *   - Space Complexity: O(h)
      */
@@ -121,7 +121,7 @@ public:
      *
      * Complexities:
      *   n - The Number of Nodes in `node`
-     *   h - The Recursion Stack O(logⁿ) / O(n)
+     *   h - The Recursion Stack O(logⁿ)~O(n)
      *   - Time Complexity: O(n)
      *   - Space Complexity: O(h)
      */
