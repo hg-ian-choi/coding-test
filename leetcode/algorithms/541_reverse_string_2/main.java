@@ -1,4 +1,13 @@
 class ReverseStringII {
+    /**
+     * String Builder (Chunk Reversal)
+     *
+     * Complexities:
+     *   n - The Size of `s`
+     *   m - `k`
+     *   - Time Complexity: O(n + n² / m)
+     *   - Space Complexity: O(n)
+     */
     public String reverseStr(String s, int k) {
         if (s.length() < k) {
             return new StringBuffer(s).reverse().toString();
@@ -26,37 +35,55 @@ class ReverseStringII {
 
 
     // Solution
-    // Solution 1
+    /**
+     * Solution 1
+     * 
+     * Two Pointers (Fixed-Size Block Reversal)
+     *
+     * Complexities:
+     *   n - The Size of `s`
+     *   - Time Complexity: O(n)
+     *   - Space Complexity: O(n)
+     */
     public String solution1(String s, int k) {
         char[] arr = s.toCharArray();
-        int n = arr.length;
-        int i = 0;
-        while (i < n) {
-            int j = Math.min(i + k - 1, n - 1);
-            swap(arr, i, j);
-            i += 2 * k;
-        }
-        return String.valueOf(arr);
-    }
 
-    private void swap(char[] arr, int l, int r) {
-        while (l < r) {
-            char temp = arr[l];
-            arr[l++] = arr[r];
-            arr[r--] = temp;
-        }
-    }
+        for (int i = 0; i < arr.length; i += 2 * k) {
+            int left = i;
+            int right = Math.min(i + k - 1, arr.length - 1);
 
-    // Solution 2
-    public String solution2(String s, int k) {
-        char[] ca = s.toCharArray();
-        for (int left = 0; left < ca.length; left += 2 * k) {
-            for (int i = left, j = Math.min(left + k - 1, ca.length - 1); i < j; i++, j--) {
-                char tmp = ca[i];
-                ca[i] = ca[j];
-                ca[j] = tmp;
+            while (left < right) {
+                char tmp = arr[left];
+                arr[left++] = arr[right];
+                arr[right--] = tmp;
             }
         }
-        return new String(ca);
+
+        return new String(arr);
+    }
+
+    /**
+     * Solution 2
+     * 
+     * String Builder (Chunk Reversal)
+     *
+     * Complexities:
+     *   n - The Size of `s`
+     *   - Time Complexity: O(n)
+     *   - Space Complexity: O(n)
+     */
+    public String solution2(String s, int k) {
+        int n = s.length();
+        StringBuilder result = new StringBuilder(n);
+
+        for (int i = 0; i < n; i += 2 * k) {
+            int mid = Math.min(i + k, n);
+            int end = Math.min(i + 2 * k, n);
+
+            result.append(new StringBuilder(s.substring(i, mid)).reverse());
+            result.append(s, mid, end);
+        }
+
+        return result.toString();
     }
 }
