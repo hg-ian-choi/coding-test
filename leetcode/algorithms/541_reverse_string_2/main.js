@@ -1,4 +1,12 @@
 /**
+ * Chunking + Built-in Reverse
+ *
+ * Complexities:
+ *   n - The Size of `s`
+ *   - Time Complexity: O(n)
+ *   - Space Complexity: O(n)
+ */
+/**
  * @param {string} s
  * @param {number} k
  * @return {string}
@@ -25,18 +33,62 @@ var reverseStr = function (s, k) {
 
 
 // Solution
-var solution = function (s, k) {
-  if (k > s.length) {
-    return s.split("").reverse().join("");
+/**
+ * Solution 1
+ *
+ * Two Pointers (Fixed-Step Iteration)
+ *
+ * Complexities:
+ *   n - The Size of `s`
+ *   - Time Complexity: O(n)
+ *   - Space Complexity: O(n)
+ */
+/**
+ * @param {string} s
+ * @param {number} k
+ * @return {string}
+ */
+var solution1 = function (s, k) {
+  const arr = s.split("");
+
+  for (let start = 0; start < arr.length; start += 2 * k) {
+    let left = start;
+    let right = Math.min(start + k, arr.length) - 1;
+
+    while (left < right) {
+      const temp = arr[left];
+      arr[left] = arr[right];
+      arr[right] = temp;
+      left++;
+      right--;
+    }
   }
 
-  const split = s.split("");
+  return arr.join("");
+};
 
-  // reverse the segment and put it back
+/**
+ * Solution 2
+ *
+ * Chunking + Built-in Reverse
+ *
+ * Complexities:
+ *   n - The Size of `s`
+ *   - Time Complexity: O(n)
+ *   - Space Complexity: O(n)
+ */
+/**
+ * @param {string} s
+ * @param {number} k
+ * @return {string}
+ */
+var solution2 = function (s, k) {
+  const parts = [];
+
   for (let i = 0; i < s.length; i += 2 * k) {
-    const reverse = split.splice(i, k).reverse();
-    split.splice(i, 0, ...reverse);
+    parts.push(s.slice(i, i + k).split("").reverse().join(""));
+    parts.push(s.slice(i + k, i + 2 * k));
   }
 
-  return split.join("");
+  return parts.join("");
 };
