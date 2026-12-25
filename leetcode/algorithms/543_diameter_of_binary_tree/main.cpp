@@ -1,4 +1,4 @@
-#include <algorithm>
+#include <algorithm> // std::max
 using namespace std;
 
 struct TreeNode {
@@ -13,11 +13,15 @@ struct TreeNode {
 class DiameterOfBinaryTree {
 public:
     /**
-     * Recursion: DFS (Bottom-up)
-     * - Time Complexity: O(N)
-     * - Space Complexity: O(H)
+     * Single-pass DFS (Height + Diameter)
+     *
+     * Complexities:
+     *   n - the number of nodes in the tree
+     *   h - the height of the tree
+     *   - Time Complexity: O(n)
+     *   - Space Complexity: O(h)
      */
-    int getMaxDiameter(int& max_diameter,TreeNode* node) {
+    int getMaxDiameter(int& max_diameter, TreeNode* node) {
         if (node == nullptr) {
             return 0;
         }
@@ -43,27 +47,58 @@ public:
 
     // Solution
     /**
-     * Recursion: DFS (Bottom-up)
-     * - Time Complexity: O(N)
-     * - Space Complexity: O(H)
+     * Solution 1
+     * 
+     * Height per Node (Brute Force)
+     *
+     * Complexities:
+     *   n - the number of nodes in the tree
+     *   h - the height of the tree
+     *   - Time Complexity: O(n²)
+     *   - Space Complexity: O(h)
      */
-    int max_diameter = 0;
+    int height(TreeNode* node) {
+        if (!node) {
+            return 0;
+        }
+        return 1 + max(height(node->left), height(node->right));
+    }
 
-    int depth(TreeNode* node) {
-        if (node == nullptr) {
+    int solution1(TreeNode* root) {
+        if (!root) {
+            return 0;
+        }
+        return max({height(root->left) + height(root->right),
+                    solution1(root->left),
+                    solution1(root->right)});
+    }
+
+    /**
+     * Solution 2
+     * 
+     * Single-pass DFS (Height + Diameter)
+     *
+     * Complexities:
+     *   n - the number of nodes in the tree
+     *   h - the height of the tree
+     *   - Time Complexity: O(n)
+     *   - Space Complexity: O(h)
+     */
+    int height(TreeNode* node, int& best) {
+        if (!node) {
             return 0;
         }
 
-        int leftDepth = depth(node->left);
-        int rightDepth = depth(node->right);
+        int left = height(node->left, best);
+        int right = height(node->right, best);
 
-        max_diameter = max(max_diameter, leftDepth + rightDepth);
-
-        return 1 + max(leftDepth, rightDepth);
+        best = max(best, left + right);
+        return 1 + max(left, right);
     }
 
     int diameterOfBinaryTree(TreeNode* root) {
-        depth(root);
-        return max_diameter;
+        int best = 0;
+        height(root, best);
+        return best;
     }
 };
