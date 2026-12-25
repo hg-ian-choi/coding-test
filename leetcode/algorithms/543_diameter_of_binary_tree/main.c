@@ -1,4 +1,4 @@
-#include <stdlib.h>
+#include <stddef.h> // NULL
 
 struct TreeNode {
     int val;
@@ -7,9 +7,13 @@ struct TreeNode {
 };
 
 /**
- * Recursion: DFS (Bottom-up)
- * - Time Complexity: O(N)
- * - Space Complexity: O(H)
+ * Single-pass DFS (Height + Diameter)
+ * 
+ * Complexities:
+ *   n - the number of nodes in the tree
+ *   h - the height of the tree
+ *   - Time Complexity: O(n)
+ *   - Space Complexity: O(h)
  */
 #define MAX(a, b) (a > b ? a : b)
 
@@ -39,29 +43,74 @@ int diameterOfBinaryTree(struct TreeNode* root) {
 
 // Solution
 /**
- * Recursion: DFS (Bottom-up)
- * - Time Complexity: O(N)
- * - Space Complexity: O(H)
+ * Solution 1
+ * 
+ * Height per Node (Brute Force)
+ *
+ * Complexities:
+ *   n - the number of nodes in the tree
+ *   h - the height of the tree
+ *   - Time Complexity: O(n²)
+ *   - Space Complexity: O(h)
  */
-int max(int a, int b) {
-    return (a > b) ? a : b;
-}
-
-int depth_and_update_diameter(struct TreeNode* node, int* max_diameter) {
+static int height(struct TreeNode* node) {
     if (node == NULL) {
         return 0;
     }
 
-    int leftDepth = depth_and_update_diameter(node->left, max_diameter);
-    int rightDepth = depth_and_update_diameter(node->right, max_diameter);
+    int l = height(node->left), r = height(node->right);
 
-    *max_diameter = max(*max_diameter, leftDepth + rightDepth);
-
-    return 1 + max(leftDepth, rightDepth);
+    return 1 + (l > r ? l : r);
 }
 
-int solution(struct TreeNode* root) {
-    int max_diameter = 0;
-    depth_and_update_diameter(root, &max_diameter);
-    return max_diameter;
+int solution1(struct TreeNode* root) {
+    if (root == NULL) {
+        return 0;
+    }
+
+    int through = height(root->left) + height(root->right);
+    int left = solution1(root->left);
+    int right = solution1(root->right);
+
+    int best = through;
+    if (left > best) {
+        best = left;
+    }
+    if (right > best) {
+        best = right;
+    }
+
+    return best;
+}
+
+/**
+ * Solution 2
+ * 
+ * Single-pass DFS (Height + Diameter)
+ *
+ * Complexities:
+ *   n - the number of nodes in the tree
+ *   h - the height of the tree
+ *   - Time Complexity: O(n)
+ *   - Space Complexity: O(h)
+ */
+static int depth(struct TreeNode* node, int* best) {
+    if (node == NULL) {
+        return 0;
+    }
+
+    int l = depth(node->left, best);
+    int r = depth(node->right, best);
+
+    if (l + r > *best) {
+        *best = l + r;
+    }
+
+    return 1 + (l > r ? l : r);
+}
+
+int solution2(struct TreeNode* root) {
+    int best = 0;
+    depth(root, &best);
+    return best;
 }
