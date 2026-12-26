@@ -19,9 +19,13 @@ class DiameterOfBinaryTree {
     }
 
     /**
-     * Recursion: DFS (Bottom-up)
-     * - Time Complexity: O(N)
-     * - Space Complexity: O(H)
+     * Post-order DFS (Height Calculation)
+     *
+     * Complexities:
+     *   n - the number of nodes in the tree
+     *   h - the height of the tree
+     *   - Time Complexity: O(n * h)
+     *   - Space Complexity: O(h)
      */
     private int diameter = 0;
 
@@ -49,27 +53,67 @@ class DiameterOfBinaryTree {
 
     // Solution
     /**
-     * Recursion: DFS (Bottom-up)
-     * - Time Complexity: O(N)
-     * - Space Complexity: O(H)
+     * Solution 1
+     *
+     * Post-order DFS (Height Calculation)
+     *
+     * Complexities:
+     *   n - the number of nodes in the tree
+     *   h - the height of the tree
+     *   - Time Complexity: O(n * h)
+     *   - Space Complexity: O(h)
      */
-    private int maxDiameter = 0;
+    private int diameter1;
 
-    public int Solution(TreeNode root) {
-        calculateDepth(root);
-        return maxDiameter;
+    public int solution1(TreeNode root) {
+        diameter1 = 0;
+
+        height1(root);
+
+        return diameter1;
     }
 
-    private int calculateDepth(TreeNode node) {
+    private int height1(TreeNode node) {
         if (node == null) {
             return 0;
         }
 
-        int leftDepth = calculateDepth(node.left);
-        int rightDepth = calculateDepth(node.right);
+        int left = height1(node.left);
+        int right = height1(node.right);
 
-        maxDiameter = Math.max(maxDiameter, leftDepth + rightDepth);
+        diameter1 = Math.max(diameter1, left + right);
 
-        return Math.max(leftDepth, rightDepth) + 1;
+        return Math.max(left, right) + 1;
+    }
+
+    /**
+     * Solution 2
+     *
+     * Brute Force (Repeated Height Calculation)
+     *
+     * Complexities:
+     *   n - the number of nodes in the tree
+     *   h - the height of the tree
+     *   - Time Complexity: O(n * h)
+     *   - Space Complexity: O(h)
+     */
+    public int solution2(TreeNode root) {
+        if (root == null) {
+            return 0;
+        }
+
+        int through = height2(root.left) + height2(root.right);
+        int left = solution2(root.left);
+        int right = solution2(root.right);
+
+        return Math.max(through, Math.max(left, right));
+    }
+
+    private int height2(TreeNode node) {
+        if (node == null) {
+            return 0;
+        }
+
+        return Math.max(height2(node.left), height2(node.right)) + 1;
     }
 }
