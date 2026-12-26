@@ -1,4 +1,4 @@
-import 'dart:math';
+import 'dart:math' as math;
 
 class TreeNode {
   int val;
@@ -9,9 +9,13 @@ class TreeNode {
 
 class DiameterOfBinaryTree {
   /**
-   * Recursion: DFS (Bottom-up)
-   * - Time Complexity: O(N)
-   * - Space Complexity: O(H)
+   * Post-order DFS (Height + Global Maximum)
+   *
+   * Complexities:
+   *   n - the number of nodes in the tree
+   *   h - the height of the tree
+   *   - Time Complexity: O(n)
+   *   - Space Complexity: O(h)
    */
   int diameterOfBinaryTree(TreeNode? root) {
     int maxDiameter = 0;
@@ -28,7 +32,7 @@ class DiameterOfBinaryTree {
         maxDiameter = leftDiameter + rightDiameter;
       }
 
-      return max(leftDiameter, rightDiameter) + 1;
+      return math.max(leftDiameter, rightDiameter) + 1;
     }
 
     getMaxDiameter(root);
@@ -39,27 +43,85 @@ class DiameterOfBinaryTree {
 
   // Solution
   /**
-   * Recursion: DFS (Bottom-up)
-   * - Time Complexity: O(N)
-   * - Space Complexity: O(H)
+   * Solution 1
+   * 
+   * Post-order DFS (Height + Global Maximum)
+   *
+   * Complexities:
+   *   n - the number of nodes in the tree
+   *   h - the height of the tree
+   *   - Time Complexity: O(n)
+   *   - Space Complexity: O(h)
    */
-  int _maxDiameter = 0;
+  int solution1(TreeNode? root) {
+    int best = 0;
 
-  int _depth(TreeNode? node) {
+    int height(TreeNode? node) {
+      if (node == null) {
+        return 0;
+      }
+
+      final int l = height(node.left);
+      final int r = height(node.right);
+
+      best = math.max(best, l + r);
+
+      return math.max(l, r) + 1;
+    }
+
+    height(root);
+
+    return best;
+  }
+
+  /**
+   * Solution 2
+   * 
+   * Post-order DFS (Returning a Record)
+   *
+   * Complexities:
+   *   n - the number of nodes in the tree
+   *   h - the height of the tree
+   *   - Time Complexity: O(n)
+   *   - Space Complexity: O(h)
+   */
+  int solution2(TreeNode? root) => _dfs(root).$2;
+
+  (int, int) _dfs(TreeNode? node) {
     if (node == null) {
+      return (0, 0);
+    }
+
+    final (lh, ld) = _dfs(node.left);
+    final (rh, rd) = _dfs(node.right);
+
+    return (math.max(lh, rh) + 1, math.max(lh + rh, math.max(ld, rd)));
+  }
+
+  /**
+   * Solution 3
+   * 
+   * Top-Down Recursion (Repeated Height)
+   *
+   * Complexities:
+   *   n - the number of nodes in the tree
+   *   h - the height of the tree
+   *   - Time Complexity: O(n * h)
+   *   - Space Complexity: O(h)
+   */
+  int solution3(TreeNode? root) {
+    if (root == null) {
       return 0;
     }
 
-    int leftDepth = _depth(node.left);
-    int rightDepth = _depth(node.right);
+    final through = _height(root.left) + _height(root.right);
 
-    _maxDiameter = max(_maxDiameter, leftDepth + rightDepth);
-
-    return 1 + max(leftDepth, rightDepth);
+    return math.max(
+      through,
+      math.max(solution3(root.left), solution3(root.right)),
+    );
   }
 
-  int solution(TreeNode? root) {
-    _depth(root);
-    return _maxDiameter;
-  }
+  int _height(TreeNode? node) =>
+      node == null ? 0 : math.max(_height(node.left), _height(node.right)) + 1;
 }
