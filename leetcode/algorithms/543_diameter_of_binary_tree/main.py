@@ -10,9 +10,13 @@ class TreeNode:
 
 class DiameterOfBinaryTree:
     """
-    Recursion: DFS (Bottom-up)
-    - Time Complexity: O(N)
-    - Space Complexity: O(H)
+    # Post-order DFS
+    #
+    # Complexities:
+    #   n - the number of nodes in the tree
+    #   h - the height of the tree
+    #   - Time Complexity: O(n)
+    #   - Space Complexity: O(h)
     """
     max_diameter: int = 0
 
@@ -35,24 +39,92 @@ class DiameterOfBinaryTree:
 
     # Solution
     """
-    Recursion: DFS (Bottom-up)
-    - Time Complexity: O(N)
-    - Space Complexity: O(H)
+    # Solution 1
+    #
+    # Top-Down Recursion
+    #
+    # Complexities:
+    #   n - the number of nodes in the tree
+    #   h - the height of the tree
+    #   - Time Complexity: O(n * h)
+    #   - Space Complexity: O(h)
     """
-    def solution(self, root: Optional[TreeNode]) -> int:
-        self.diameter = 0
-
-        def depth(node: Optional[TreeNode]) -> int:
+    def solution1(self, root: Optional[TreeNode]) -> int:
+        def height(node):
             if not node:
                 return 0
 
-            left_depth = depth(node.left)
-            right_depth = depth(node.right)
+            return 1 + max(height(node.left), height(node.right))
 
-            self.diameter = max(self.diameter, left_depth + right_depth)
+        if not root:
+            return 0
 
-            return 1 + max(left_depth, right_depth)
+        return max(
+            height(root.left) + height(root.right),
+            self.solution1(root.left),
+            self.solution1(root.right),
+        )
 
-        depth(root)
+    """
+    # Solution 2
+    #
+    # Post-order DFS
+    #
+    # Complexities:
+    #   n - the number of nodes in the tree
+    #   h - the height of the tree
+    #   - Time Complexity: O(n)
+    #   - Space Complexity: O(h)
+    """
+    def solution2(self, root: Optional[TreeNode]) -> int:
+        best = 0
 
-        return self.diameter
+        def height(node) -> int:
+            nonlocal best
+
+            if not node:
+                return 0
+
+            left = height(node.left)
+            right = height(node.right)
+            best = max(best, left + right)
+
+            return 1 + max(left, right)
+
+        height(root)
+
+        return best
+
+    """
+    # Solution 3
+    #
+    # Iterative Post-order DFS
+    #
+    # Complexities:
+    #   n - the number of nodes in the tree
+    #   h - the height of the tree
+    #   - Time Complexity: O(n)
+    #   - Space Complexity: O(n)
+    """
+    def solution3(self, root: Optional[TreeNode]) -> int:
+        order, stack = [], [root]
+
+        while stack:
+            node = stack.pop()
+            order.append(node)
+
+            if node.left:
+                stack.append(node.left)
+
+            if node.right:
+                stack.append(node.right)
+
+        height = {None: 0}
+        best = 0
+
+        for node in reversed(order):
+            left, right = height[node.left], height[node.right]
+            best = max(best, left + right)
+            height[node] = 1 + max(left, right)
+
+        return best
