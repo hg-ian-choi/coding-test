@@ -5,10 +5,15 @@ function TreeNode(val, left, right) {
 }
 
 /**
- * Recursion: DFS (Bottom-up)
- * - Time Complexity: O(N)
- * - Space Complexity: O(H)
+ * Bottom-up DFS (Post-order Traversal)
  *
+ * Complexities:
+ *   n - the number of nodes in the tree
+ *   h - the height of the tree
+ *   - Time Complexity: O(n)
+ *   - Space Complexity: O(h)
+ */
+/**
  * @param {TreeNode} root
  * @return {number}
  */
@@ -42,27 +47,74 @@ var diameterOfBinaryTree = function (root) {
 
 // Solution
 /**
- * Recursion: DFS (Bottom-up)
- * - Time Complexity: O(N)
- * - Space Complexity: O(H)
+ * Solution 1
+ *
+ * Top-down Recursion (Brute Force)
+ *
+ * Complexities:
+ *   n - the number of nodes in the tree
+ *   h - the height of the tree
+ *   - Time Complexity: O(n * h)
+ *   - Space Complexity: O(h)
  */
-var solution = function (root) {
-  let maxDiameter = 0;
+/**
+ * @param {TreeNode} root
+ * @return {number}
+ */
+var solution1 = function (root) {
+  /**
+   * @param {TreeNode} node 
+   * @returns {number}
+   */
+  const height = (node) => node ? 1 + Math.max(height(node.left), height(node.right)) : 0;
 
-  function dfs(node) {
-    if (node === null) {
+  if (!root) {
+    return 0;
+  }
+
+  return Math.max(
+    height(root.left) + height(root.right),
+    solution1(root.left),
+    solution1(root.right),
+  );
+};
+
+/**
+ * Solution 2
+ *
+ * Bottom-up DFS (Post-order Traversal)
+ *
+ * Complexities:
+ *   n - the number of nodes in the tree
+ *   h - the height of the tree
+ *   - Time Complexity: O(n)
+ *   - Space Complexity: O(h)
+ */
+/**
+ * @param {TreeNode} root
+ * @return {number}
+ */
+var solution2 = function (root) {
+  let diameter = 0;
+
+  /**
+   * @param {TreeNode} node 
+   * @returns {number}
+   */
+  const height = (node) => {
+    if (!node) {
       return 0;
     }
 
-    const leftHeight = dfs(node.left);
-    const rightHeight = dfs(node.right);
+    const left = height(node.left);
+    const right = height(node.right);
 
-    maxDiameter = Math.max(maxDiameter, leftHeight + rightHeight);
+    diameter = Math.max(diameter, left + right);
 
-    return 1 + Math.max(leftHeight, rightHeight);
-  }
+    return 1 + Math.max(left, right);
+  };
 
-  dfs(root);
+  height(root);
 
-  return maxDiameter;
+  return diameter;
 };

@@ -111,6 +111,8 @@ static int depth(struct TreeNode* node, int* best) {
 
 int solution2(struct TreeNode* root) {
     int best = 0;
+
     depth(root, &best);
+
     return best;
 }

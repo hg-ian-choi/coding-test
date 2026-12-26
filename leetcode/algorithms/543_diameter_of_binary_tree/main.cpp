@@ -61,6 +61,7 @@ public:
         if (!node) {
             return 0;
         }
+
         return 1 + max(height(node->left), height(node->right));
     }
 
@@ -68,6 +69,7 @@ public:
         if (!root) {
             return 0;
         }
+
         return max({height(root->left) + height(root->right),
                     solution1(root->left),
                     solution1(root->right)});
@@ -93,12 +95,15 @@ public:
         int right = height(node->right, best);
 
         best = max(best, left + right);
+
         return 1 + max(left, right);
     }
 
     int diameterOfBinaryTree(TreeNode* root) {
         int best = 0;
+
         height(root, best);
+
         return best;
     }
 };
